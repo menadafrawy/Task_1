@@ -70,7 +70,15 @@ export async function createPerk(req, res, next) {
 // TODO
 // Update an existing perk by ID and validate only the fields that are being updated 
 export async function updatePerk(req, res, next) {
-  
+  try {
+     const { value, error } = perkSchema.validate(req.body);
+    if (error) return res.status(400).json({ message: error.message });
+ const perk = await Perk.findByIdAndUpdate(req.params.id,value,{ new: true });
+     if (!perk) return res.status(404).json({ message: 'Perk not found' });
+ res.status(201).json({ perk: perk });
+    // next() is used to pass errors to the error handling middleware
+  } catch (err)
+   { next(err); }
 }
 
 
